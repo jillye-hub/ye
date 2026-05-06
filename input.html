@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>新增聯絡簿</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #2e7d32; }
+    textarea, input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+    textarea { height: 200px; }
+    button { margin-top: 15px; padding: 10px 14px; background: #43a047; color: #fff; border: none; border-radius: 8px; cursor: pointer; width: 100%; }
+    button:hover { background: #388e3c; }
+    #loginSection, #homeworkSection { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>新增聯絡簿</h1>
+
+    <!-- 登入區 -->
+    <div id="loginSection">
+      <input type="text" id="username" placeholder="帳號">
+      <input type="password" id="password" placeholder="密碼">
+      <button onclick="login()">登入</button>
+    </div>
+
+    <!-- 聯絡簿輸入區 -->
+    <div id="homeworkSection">
+      <textarea id="content" placeholder="請輸入聯絡簿內容，可換行"></textarea>
+      <button onclick="submitHomework()">確認新增</button>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+  <script>
+    // Firebase 設定
+    const firebaseConfig = {
+     apiKey: "AIzaSyD0OmJaAc-reY-O9sczi7KtGBCsNpiuaOM",
+  authDomain: "jillye-2aff7.firebaseapp.com",
+  databaseURL: "https://jillye-2aff7-default-rtdb.firebaseio.com",
+  projectId: "jillye-2aff7",
+  storageBucket: "jillye-2aff7.firebasestorage.app",
+  messagingSenderId: "447121603771",
+  appId: "1:447121603771:web:e381a74bf479b65b1dbd9e",
+  measurementId: "G-95XEEELGE0"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 登入驗證
+    const correctUser = "jillye";
+    const correctPass = "Ee0922111729";
+
+    function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      if (user === correctUser && pass === correctPass) {
+        localStorage.setItem("loginStatus", "true");
+        showHomeworkSection();
+      } else {
+        alert("帳號或密碼錯誤！");
+      }
+    }
+
+    // 顯示區塊控制
+    function showHomeworkSection() {
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("homeworkSection").style.display = "block";
+    }
+
+    // 進入頁面時檢查是否已登入
+    window.onload = function() {
+      if (localStorage.getItem("loginStatus") === "true") {
+        showHomeworkSection();
+      } else {
+        document.getElementById("loginSection").style.display = "block";
+      }
+    };
+
+    // 新增聯絡簿
+    function submitHomework() {
+      const content = document.getElementById("content").value.trim();
+      if (!content) {
+        alert("請輸入內容！");
+        return;
+      }
+      const date = new Date().toLocaleString();
+
+      // 先清空舊資料再新增新資料
+      db.ref("homeworks").remove().then(() => {
+        db.ref("homeworks").push({
+          content: content.replace(/\n/g, "<br>"),
+          date
+        }).then(() => {
+          alert("已新增聯絡簿紀錄！");
+          location.href = "homework.html";
+        });
+      });
+    }
+  </script>
+</body>
+</html>
